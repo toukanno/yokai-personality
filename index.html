@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>妖怪タイプ診断</title>
+<style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Noto Sans JP',sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh}header{padding:2rem;text-align:center;border-bottom:1px solid rgba(255,255,255,.1)}h1{font-size:2rem;margin-bottom:.4rem}.sub{color:#94a3b8;font-size:.9rem}main{max-width:800px;margin:2rem auto;padding:0 1.5rem}.panel{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:1.5rem;margin-bottom:1.5rem}h2{color:#38bdf8;margin-bottom:1rem;font-size:1.1rem}.btn{padding:.7rem 1.5rem;background:#38bdf8;border:none;border-radius:6px;color:#0f172a;cursor:pointer;font-size:.95rem;font-family:inherit;font-weight:700;margin:.3rem;transition:opacity .2s}.btn:hover{opacity:.8}.btn.red{background:#ef4444;color:#fff}.btn.green{background:#10b981;color:#fff}.btn.yellow{background:#f59e0b;color:#000}
+body{background:linear-gradient(135deg,#0d1117,#1a1428)}
+.q-progress{height:4px;background:rgba(255,255,255,.1);border-radius:2px;margin-bottom:1.5rem}
+.q-progress-bar{height:100%;background:#a78bfa;border-radius:2px;transition:width .3s}
+.q-text{font-size:1.1rem;margin-bottom:1.5rem;line-height:1.7}
+.choices{display:flex;flex-direction:column;gap:.7rem}
+.choice{padding:1rem 1.2rem;background:rgba(255,255,255,.04);border:1px solid rgba(167,139,250,.2);border-radius:8px;cursor:pointer;text-align:left;font-family:inherit;font-size:.95rem;color:#e2e8f0;transition:all .2s}
+.choice:hover{background:rgba(167,139,250,.15);border-color:#a78bfa}
+.result-card{text-align:center;display:none}
+.yokai-emoji{font-size:5rem;margin:1rem 0;display:block}
+.yokai-name{font-size:2rem;font-weight:900;color:#a78bfa;margin-bottom:.5rem}
+.yokai-desc{line-height:1.8;color:#cbd5e1;margin-bottom:1rem}
+.traits{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-bottom:1rem}
+.trait{padding:.3rem .8rem;background:rgba(167,139,250,.1);border:1px solid rgba(167,139,250,.3);border-radius:999px;font-size:.8rem;color:#c4b5fd}
+</style></head><body>
+<header><h1>👹 妖怪タイプ診断</h1><p class="sub">あなたの性格はどの妖怪？</p></header>
+<main>
+<div class="panel" id="quiz-panel">
+  <div class="q-progress"><div class="q-progress-bar" id="prog"></div></div>
+  <h2 id="q-num">質問 1 / 5</h2>
+  <div class="q-text" id="q-text"></div>
+  <div class="choices" id="choices"></div>
+</div>
+<div class="panel result-card" id="result">
+  <h2>あなたの妖怪タイプ</h2>
+  <span class="yokai-emoji" id="res-emoji"></span>
+  <div class="yokai-name" id="res-name"></div>
+  <div class="yokai-desc" id="res-desc"></div>
+  <div class="traits" id="res-traits"></div>
+  <button class="btn" onclick="restart()" style="margin-top:.5rem">もう一度診断する</button>
+</div>
+</main>
+<script>
+const questions=[
+  {text:"休日の過ごし方は？",choices:[{text:"ひとりでのんびり",v:"kappa"},{text:"友達と賑やかに",v:"tengu"},{text:"何かを作る・収集する",v:"tanuki"},{text:"気まぐれに動く",v:"kitsune"}]},
+  {text:"怒ったとき、あなたは？",choices:[{text:"静かに引きずる",v:"kappa"},{text:"正面からぶつかる",v:"tengu"},{text:"根に持つが表に出さない",v:"tanuki"},{text:"気分次第で忘れる",v:"kitsune"}]},
+  {text:"人間関係のスタイルは？",choices:[{text:"少数の深い関係",v:"kappa"},{text:"広い人脈・リーダー気質",v:"tengu"},{text:"損得を少し考える",v:"tanuki"},{text:"気まぐれだが懐っこい",v:"kitsune"}]},
+  {text:"新しいことを始めるとき？",choices:[{text:"じっくり計画を立てる",v:"kappa"},{text:"直感でいきなり始める",v:"tengu"},{text:"メリットを考えてから",v:"tanuki"},{text:"気分次第、飽きたら変える",v:"kitsune"}]},
+  {text:"得意なことは？",choices:[{text:"一つのことを極める",v:"kappa"},{text:"人を引っ張ること",v:"tengu"},{text:"交渉・根回し",v:"tanuki"},{text:"変化・適応力",v:"kitsune"}]},
+];
+const yokais={
+  kappa:{emoji:"🐢",name:"河童",desc:"水と論理を愛する孤高の存在。一度決めたルールを絶対に破らない几帳面さと、深い知識を持つ。少数の信頼できる仲間を大切にし、静かな環境でこそ力を発揮する。",traits:["几帳面","論理的","内向的","一途","深い知識"]},
+  tengu:{emoji:"👺",name:"天狗",desc:"高い自尊心と実力を持つ、生まれながらのリーダー。プライドが高いが、その分だけ能力も高い。チームを率いて大きな目標に挑む時に真価を発揮する。",traits:["カリスマ","高プライド","リーダー","直感的","情熱家"]},
+  tanuki:{emoji:"🦝",name:"狸",desc:"愛嬌と計算高さを兼ね備えた世渡り上手。表面はのんびりしているが、実は周囲をよく観察している。人間関係を巧みに泳ぎ、結果的に得をすることが多い。",traits:["愛嬌","計算高い","適応力","観察眼","商才"]},
+  kitsune:{emoji:"🦊",name:"狐",desc:"神秘的で気まぐれ、しかし一度懐けば深い絆を結ぶ。変化を恐れず、状況に応じて自分を変えられる。好奇心旺盛で、多くの分野に顔を出す。",traits:["気まぐれ","神秘的","好奇心旺盛","変化上手","義理堅い"]},
+};
+let qi=0,scores={kappa:0,tengu:0,tanuki:0,kitsune:0};
+function render(){
+  const q=questions[qi];
+  document.getElementById("q-num").textContent=`質問 ${qi+1} / ${questions.length}`;
+  document.getElementById("q-text").textContent=q.text;
+  document.getElementById("prog").style.width=`${qi/questions.length*100}%`;
+  document.getElementById("choices").innerHTML=q.choices.map(c=>
+    `<button class="choice" onclick="answer('${c.v}')">${c.text}</button>`
+  ).join("");
+}
+function answer(v){
+  scores[v]++;qi++;
+  if(qi>=questions.length) showResult();
+  else render();
+}
+function showResult(){
+  const top=Object.entries(scores).sort((a,b)=>b[1]-a[1])[0][0];
+  const y=yokais[top];
+  document.getElementById("quiz-panel").style.display="none";
+  const res=document.getElementById("result");
+  res.style.display="block";
+  document.getElementById("res-emoji").textContent=y.emoji;
+  document.getElementById("res-name").textContent=y.name;
+  document.getElementById("res-desc").textContent=y.desc;
+  document.getElementById("res-traits").innerHTML=y.traits.map(t=>`<span class="trait">${t}</span>`).join("");
+}
+function restart(){
+  qi=0;scores={kappa:0,tengu:0,tanuki:0,kitsune:0};
+  document.getElementById("quiz-panel").style.display="block";
+  document.getElementById("result").style.display="none";
+  render();
+}
+render();
+</script></body></html>
