@@ -19,3 +19,11 @@ open index.html
 
 - ブラウザだけで完結する妖怪タイプ診断アプリ
 - データはlocalStorageに保存（該当する場合）
+
+## デモ
+
+https://toukanno.github.io/yokai-personality/
+
+## ライセンス
+
+[MIT License](LICENSE)
